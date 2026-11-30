@@ -444,7 +444,7 @@
 
             {{-- Record Payment --}}
             @if($balance > 0)
-                <div class="overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm print:hidden">
+                <div id="record-payment" class="overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm print:hidden">
 
                     <div class="border-b border-indigo-100 bg-indigo-50/60 px-6 py-5">
                         <div class="flex items-center gap-3">
@@ -513,12 +513,12 @@
                                     Payment Date <span class="text-red-500">*</span>
                                 </label>
                                 <input type="date"
-                                       name="payment_date"
-                                       id="payment_date"
-                                       value="{{ old('payment_date', now()->format('Y-m-d')) }}"
+                                       name="paid_at"
+                                       id="paid_at"
+                                       value="{{ old('paid_at', now()->format('Y-m-d')) }}"
                                        required
                                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10">
-                                @error('payment_date')
+                                @error('paid_at')
                                 <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                                 @enderror
                             </div>

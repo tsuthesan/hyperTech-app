@@ -20,41 +20,100 @@ class InvoiceController extends Controller
     /**
      * Display a listing of invoices.
      */
-    public function index( Request $request)
+
+    public function index(Request $request)
     {
-        $query = Invoice::with('customer', 'creator');
-             if ($request->filled('search')) {
-                 $search = $request->search;
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'status' => ['nullable', 'in:draft,sent,paid,overdue,partial'],
+            'from_date' => ['nullable', 'date'],
+            'to_date' => ['nullable', 'date', 'after_or_equal:from_date'],
+        ]);
 
-                 $query->where(function ($q) use ($search) {
-                     $q->where('invoice_no', 'like', "%{$search}%")
-                         ->orWhereHas('customer', function ($customerQuery) use ($search) {
-                             $customerQuery->where('name', 'like', "%{$search}%");
-                         });
-                 });
-             }
+        /*
+        |--------------------------------------------------------------------------
+        | Apply Filters
+        |--------------------------------------------------------------------------
+        */
 
-    if ($request->filled('status')) {
-        $query->where('status', $request->status);
+        $applyFilters = function ($query) use ($validated) {
+
+            if (!empty($validated['search'])) {
+                $search = trim($validated['search']);
+
+                $query->where(function ($q) use ($search) {
+                    $q->where('invoice_no', 'like', "%{$search}%")
+                        ->orWhereHas('customer', function ($customerQuery) use ($search) {
+                            $customerQuery->where('name', 'like', "%{$search}%")
+                                ->orWhere('phone', 'like', "%{$search}%");
+                        });
+                });
+            }
+
+            if (!empty($validated['status'])) {
+                $query->where('status', $validated['status']);
+            }
+
+            if (!empty($validated['from_date'])) {
+                $query->whereDate('invoice_date', '>=', $validated['from_date']);
+            }
+
+            if (!empty($validated['to_date'])) {
+                $query->whereDate('invoice_date', '<=', $validated['to_date']);
+            }
+
+            return $query;
+        };
+
+        /*
+        |--------------------------------------------------------------------------
+        | Summary Query
+        |--------------------------------------------------------------------------
+        */
+
+        $summaryQuery = Invoice::query();
+
+        $applyFilters($summaryQuery);
+
+        $summaryData = $summaryQuery
+            ->selectRaw('
+            COUNT(*) as invoice_count,
+            COALESCE(SUM(grand_total), 0) as total_amount,
+            COALESCE(SUM(amount_paid), 0) as paid_amount,
+            COALESCE(SUM(balance_amount), 0) as balance_amount
+        ')
+            ->first();
+
+        $summary = [
+            'count' => (int) $summaryData->invoice_count,
+            'total' => (float) $summaryData->total_amount,
+            'paid' => (float) $summaryData->paid_amount,
+            'balance' => (float) $summaryData->balance_amount,
+        ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | Invoice Listing Query
+        |--------------------------------------------------------------------------
+        */
+
+        $query = Invoice::query()
+            ->with(['customer'])
+            ->withCount('items');
+
+        $applyFilters($query);
+
+        $invoices = $query
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('invoices.index', compact(
+            'invoices',
+            'summary'
+        ));
     }
 
-    if ($request->filled('from_date')) {
-        $query->whereDate('invoice_date', '>=', $request->from_date);
-    }
-
-    if ($request->filled('to_date')) {
-        $query->whereDate('invoice_date', '<=', $request->to_date);
-    }
-
-    $invoices = $query
-        ->latest('id')
-        ->paginate(15)
-        ->withQueryString();
-
-    return view('invoices.index', compact('invoices'));
-
-
-    }
 
     /**
      * Show invoice creation form.

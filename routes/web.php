@@ -8,7 +8,11 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\PurchaseReturnController;
+use App\Http\Controllers\StockController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\SupplierRefundController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -198,5 +202,109 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('categories',CategoryController::class);
 
 });
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/stock', [StockController::class, 'index'])
+        ->middleware('permission:stock.view')
+        ->name('stock.index');
+
+    Route::get('/stock/create', [StockController::class, 'create'])
+        ->middleware('permission:stock.receive')
+        ->name('stock.create');
+
+    Route::post('/stock', [StockController::class, 'store'])
+        ->middleware('permission:stock.receive')
+        ->name('stock.store');
+
+});
+
+
+// Supplier Purchase Management
+Route::prefix('purchases')->name('purchases.')->group(function () {
+
+    Route::get('/', [PurchaseController::class, 'index'])
+        ->middleware('permission:purchases.view')
+        ->name('index');
+
+    Route::get('/create', [PurchaseController::class, 'create'])
+        ->middleware('permission:purchases.create')
+        ->name('create');
+
+    Route::post('/', [PurchaseController::class, 'store'])
+        ->middleware('permission:purchases.create')
+        ->name('store');
+
+    Route::get('/{purchase}', [PurchaseController::class, 'show'])
+        ->middleware('permission:purchases.view')
+        ->name('show');
+
+    Route::post('/{purchase}/receive', [PurchaseController::class, 'receive'])
+        ->middleware('permission:purchases.receive')
+        ->name('receive');
+
+    Route::post('/{purchase}/payments', [PurchaseController::class, 'recordPayment'])
+        ->middleware('permission:purchases.payments.record')
+        ->name('payments.store');
+
+
+    Route::get('/{purchase}/edit', [PurchaseController::class, 'edit'])
+        ->middleware('permission:purchases.edit')
+        ->name('edit');
+
+    Route::put('/{purchase}', [PurchaseController::class, 'update'])
+        ->middleware('permission:purchases.edit')
+        ->name('update');
+
+    Route::post('/{purchase}/cancel', [PurchaseController::class, 'cancel'])
+        ->middleware('permission:purchases.delete')
+        ->name('cancel');
+    Route::get('/supplier/{supplier}/statement', [
+        PurchaseController::class,
+        'supplierStatement'
+    ])
+        ->middleware('permission:purchases.view')
+        ->name('supplier-statement');
+
+    Route::get('/reports/summary', [PurchaseController::class, 'reports'])
+        ->middleware('permission:purchases.view')
+        ->name('reports');
+});
+
+Route::prefix('purchase-returns')
+    ->name('purchase-returns.')
+    ->middleware('auth')
+    ->group(function () {
+
+        Route::get('/', [PurchaseReturnController::class, 'index'])
+            ->middleware('permission:purchases.returns.view')
+            ->name('index');
+
+        Route::get('/purchase/{purchase}/create', [PurchaseReturnController::class, 'create'])
+            ->middleware('permission:purchases.returns.create')
+            ->name('create');
+
+        Route::post('/purchase/{purchase}', [PurchaseReturnController::class, 'store'])
+            ->middleware('permission:purchases.returns.create')
+            ->name('store');
+
+        Route::get('/{purchaseReturn}', [PurchaseReturnController::class, 'show'])
+            ->middleware('permission:purchases.returns.view')
+            ->name('show');
+
+        Route::post('/{purchaseReturn}/process', [PurchaseReturnController::class, 'process'])
+            ->middleware('permission:purchases.returns.process')
+            ->name('process');
+
+        Route::get('/supplier-refunds', [SupplierRefundController::class, 'index'])
+            ->middleware('permission:purchases.refunds.view')
+            ->name('refunds.index');
+
+        Route::post('/{purchase}/refunds', [SupplierRefundController::class, 'store'])
+            ->middleware('permission:purchases.refunds.record')
+            ->name('refunds.store');
+    });
+
+
 
 

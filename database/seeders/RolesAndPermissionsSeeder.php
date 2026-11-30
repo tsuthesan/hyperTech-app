@@ -79,6 +79,22 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // System
             'settings.manage',
+
+            'purchases.view',
+            'purchases.create',
+            'purchases.edit',
+            'purchases.delete',
+            'purchases.receive',
+            'purchases.payments.view',
+            'purchases.payments.record',
+
+
+            'purchases.returns.view',
+            'purchases.returns.create',
+            'purchases.returns.process',
+
+            'purchases.refunds.view',
+            'purchases.refunds.record',
         ];
 
         foreach ($permissions as $permission) {
@@ -163,6 +179,11 @@ class RolesAndPermissionsSeeder extends Seeder
                 'reports.sales',
                 'reports.financial',
                 'reports.inventory',
+
+                'purchases.returns.view',
+
+                'purchases.refunds.view',
+                'purchases.refunds.record',
             ],
 
             /*
@@ -186,6 +207,12 @@ class RolesAndPermissionsSeeder extends Seeder
                 'stock.adjust',
 
                 'reports.inventory',
+
+                'purchases.returns.view',
+                'purchases.returns.process',
+                'purchases.returns.create',
+
+                'purchases.refunds.view',
             ],
 
             /*

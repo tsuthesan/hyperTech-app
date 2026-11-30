@@ -33,6 +33,11 @@
                         {{ __('Suppliers') }}
                     </x-nav-link>
                 </div>
+               <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                    <x-nav-link :href="route('stock.index')" :active="request()->routeIs('stock.index')">
+                        {{ __('Stocks') }}
+                    </x-nav-link>
+                </div>
 {{--                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">--}}
 {{--                    <x-nav-link :href="route('customers.index')" :active="request()->routeIs('customers.index')">--}}
 {{--                        {{ __('Customers') }}--}}
@@ -43,6 +48,28 @@
                         {{ __('Categories') }}
                     </x-nav-link>
                 </div>
+                @can('purchases.view')
+                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                    <x-nav-link :href="route('purchases.index')" :active="request()->routeIs('purchases.index')">
+                        {{ __('Supplier Purchases') }}
+                    </x-nav-link>
+                </div>
+
+                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                    <x-nav-link :href="route('purchases.reports')" :active="request()->routeIs('purchases.reports')">
+                        {{ __('Purchase Reports') }}
+                    </x-nav-link>
+                </div>
+                @endcan
+
+                @can('purchases.returns.view')
+                    <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                        <x-nav-link :href="route('purchase-returns.index')" :active="request()->routeIs('purchase-returns.index')">
+                            {{ __('Purchase Returns') }}
+                        </x-nav-link>
+                    </div>>Purchase Returns</span>
+                    </a>
+                @endcan
             </div>
 
             <!-- Settings Dropdown -->
