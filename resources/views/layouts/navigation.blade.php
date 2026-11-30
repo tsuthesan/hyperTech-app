@@ -67,7 +67,7 @@
                         <x-nav-link :href="route('purchase-returns.index')" :active="request()->routeIs('purchase-returns.index')">
                             {{ __('Purchase Returns') }}
                         </x-nav-link>
-                    </div>>Purchase Returns</span>
+
                     </a>
                 @endcan
             </div>
