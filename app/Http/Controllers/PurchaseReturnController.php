@@ -23,6 +23,7 @@ class PurchaseReturnController extends Controller
         $query = PurchaseReturn::with([
             'purchase.supplier',
             'creator',
+            'processor',
         ])->latest();
 
         if ($request->filled('search')) {
@@ -197,6 +198,7 @@ class PurchaseReturnController extends Controller
             'items.product',
             'items.purchaseItem',
             'creator',
+            'processor',
         ]);
 
         return view('purchase-returns.show', compact('purchaseReturn'));
@@ -289,6 +291,7 @@ class PurchaseReturnController extends Controller
                 'sub_total' => $returnTotal,
                 'status' => 'processed',
                 'processed_at' => now(),
+                'processed_by' => auth()->id(),
             ]);
 
             $newReturnTotal = (float) $purchase->return_total + $returnTotal;

@@ -62,6 +62,7 @@
                         <th class="px-5 py-3">Supplier</th>
                         <th class="px-5 py-3 text-right">Amount</th>
                         <th class="px-5 py-3 text-center">Status</th>
+                        <th class="px-5 py-3">Processed By</th>
                         <th class="px-5 py-3 text-center">Action</th>
                     </tr>
                     </thead>
@@ -104,6 +105,9 @@
                                         Cancelled
                                     </span>
                                 @endif
+                            </td>
+                            <td class="px-5 py-4">
+                                {{ $return->processor->name ?? '-' }}
                             </td>
 
                             <td class="px-5 py-4 text-center">

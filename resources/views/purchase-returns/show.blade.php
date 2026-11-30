@@ -83,6 +83,39 @@
                     Cancelled
                 </span>
                 @endif
+                @if($purchaseReturn->status === 'processed')
+                    <div class="bg-green-50 border border-green-200 rounded-xl p-5 mb-6">
+
+                        <h2 class="font-semibold text-green-900 mb-4">
+                            Return Processing Information
+                        </h2>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                            <div>
+                                <p class="text-xs text-green-700">Processed By</p>
+                                <p class="font-semibold text-green-900">
+                                    {{ $purchaseReturn->processor->name ?? 'User unavailable' }}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p class="text-xs text-green-700">Processed Date</p>
+                                <p class="font-semibold text-green-900">
+                                    {{ $purchaseReturn->processed_at?->format('d M Y') ?? '-' }}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p class="text-xs text-green-700">Processed Time</p>
+                                <p class="font-semibold text-green-900">
+                                    {{ $purchaseReturn->processed_at?->format('h:i A') ?? '-' }}
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+                @endif
             </div>
         </div>
 

@@ -17,6 +17,7 @@ class PurchaseReturn extends Model
         'status',
         'created_by',
         'processed_at',
+        'processed_by',
     ];
 
     protected $casts = [
@@ -38,5 +39,10 @@ class PurchaseReturn extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function processor()
+    {
+        return $this->belongsTo(User::class, 'processed_by');
     }
 }
